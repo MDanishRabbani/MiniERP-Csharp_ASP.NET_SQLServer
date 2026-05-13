@@ -18,6 +18,11 @@
     .row.two { grid-template-columns:1fr 1fr; }
     input,textarea,button { width:100%; padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit; }
     button { background:var(--primary); color:#fff; border:none; cursor:pointer; }
+    .action-cell { white-space: nowrap; }
+    .row-actions { display:flex; align-items:center; gap:6px; }
+    .btn-action { width:auto; min-width:62px; padding:5px 10px; font-size:.85rem; border-radius:6px; }
+    .btn-edit { background:#0a6e83; }
+    .btn-delete { background:#b42318; }
     table { width:100%; border-collapse:collapse; margin-top:8px; }
     th,td { padding:8px; border-bottom:1px solid var(--line); text-align:left; }
     .status { margin-top:8px; min-height:22px; color:var(--danger); }
@@ -44,7 +49,10 @@
       <div class="row two"><input id="empName" placeholder="Full Name" /><input id="empEmail" placeholder="Email" /></div>
       <div class="row two"><input id="empPosition" placeholder="Position" /><input id="empSalary" type="number" placeholder="Salary" /></div>
       <div class="row"><input id="empHireDate" type="date" /></div>
-      <button id="btnAddEmployee">Add Employee (Admin)</button>
+      <div style="display:flex; gap:8px;">
+        <button id="btnAddEmployee">Add Employee (Admin)</button>
+        <button id="btnCancelEditEmployee" style="display:none; max-width:160px; background:#6b7280;">Cancel Edit</button>
+      </div>
       <table id="empTable">
         <thead><tr><th>Name</th><th>Email</th><th>Position</th><th>Salary</th><th>Hire Date</th><th>Action</th></tr></thead>
         <tbody></tbody>
@@ -54,7 +62,10 @@
       <div class="row two"><input id="invName" placeholder="Item Name" /><input id="invSku" placeholder="SKU" /></div>
       <div class="row two"><input id="invQty" type="number" placeholder="Quantity" /><input id="invPrice" type="number" placeholder="Unit Price" /></div>
       <div class="row"><textarea id="invDesc" placeholder="Description"></textarea></div>
-      <button id="btnAddInventory">Add Inventory (Admin)</button>
+      <div style="display:flex; gap:8px;">
+        <button id="btnAddInventory">Add Inventory (Admin)</button>
+        <button id="btnCancelEditInventory" style="display:none; max-width:160px; background:#6b7280;">Cancel Edit</button>
+      </div>
       <table id="invTable">
         <thead><tr><th>Name</th><th>SKU</th><th>Qty</th><th>Price</th><th>Description</th><th>Action</th></tr></thead>
         <tbody></tbody>
@@ -71,6 +82,8 @@
 
     const statusEl = document.getElementById("status");
     const authInfo = document.getElementById("authInfo");
+    let editingEmployeeId = null;
+    let editingInventoryId = null;
     authInfo.textContent = `${localStorage.getItem(userKey) || "Unknown"} (${localStorage.getItem(roleKey) || "-"})`;
 
     function setStatus(msg) { statusEl.textContent = msg; }
@@ -101,6 +114,8 @@
       const isAdmin = localStorage.getItem(roleKey) === "Admin";
       document.getElementById("btnAddEmployee").style.display = isAdmin ? "block" : "none";
       document.getElementById("btnAddInventory").style.display = isAdmin ? "block" : "none";
+      document.getElementById("btnCancelEditEmployee").style.display = isAdmin && editingEmployeeId ? "block" : "none";
+      document.getElementById("btnCancelEditInventory").style.display = isAdmin && editingInventoryId ? "block" : "none";
     }
 
     function renderEmployees(rows) {
@@ -109,9 +124,22 @@
       tb.innerHTML = "";
       rows.forEach(r => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${r.fullName}</td><td>${r.email}</td><td>${r.position}</td><td>${r.salary}</td><td>${(r.hireDate || "").slice(0,10)}</td><td>${isAdmin ? `<button data-id="${r.id}" class="del-emp">Delete</button>` : "-"}</td>`;
+        tr.innerHTML = `<td>${r.fullName}</td><td>${r.email}</td><td>${r.position}</td><td>${r.salary}</td><td>${(r.hireDate || "").slice(0,10)}</td><td class="action-cell">${isAdmin ? `<div class="row-actions"><button data-id="${r.id}" class="edit-emp btn-action btn-edit">Edit</button><button data-id="${r.id}" class="del-emp btn-action btn-delete">Delete</button></div>` : "-"}</td>`;
         tb.appendChild(tr);
       });
+      tb.querySelectorAll(".edit-emp").forEach(b => b.addEventListener("click", async () => {
+        try {
+          const r = await api("/api/employees/" + b.dataset.id);
+          editingEmployeeId = r.id;
+          document.getElementById("empName").value = r.fullName || "";
+          document.getElementById("empEmail").value = r.email || "";
+          document.getElementById("empPosition").value = r.position || "";
+          document.getElementById("empSalary").value = r.salary ?? "";
+          document.getElementById("empHireDate").value = (r.hireDate || "").slice(0, 10);
+          document.getElementById("btnAddEmployee").textContent = "Update Employee";
+          applyRoleUI();
+        } catch (e) { setStatus(e.message); }
+      }));
       tb.querySelectorAll(".del-emp").forEach(b => b.addEventListener("click", async () => { await api("/api/employees/" + b.dataset.id, "DELETE"); await loadEmployees(); }));
     }
 
@@ -121,9 +149,22 @@
       tb.innerHTML = "";
       rows.forEach(r => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td>${r.name}</td><td>${r.sku}</td><td>${r.quantity}</td><td>${r.unitPrice}</td><td>${r.description || ""}</td><td>${isAdmin ? `<button data-id="${r.id}" class="del-inv">Delete</button>` : "-"}</td>`;
+        tr.innerHTML = `<td>${r.name}</td><td>${r.sku}</td><td>${r.quantity}</td><td>${r.unitPrice}</td><td>${r.description || ""}</td><td class="action-cell">${isAdmin ? `<div class="row-actions"><button data-id="${r.id}" class="edit-inv btn-action btn-edit">Edit</button><button data-id="${r.id}" class="del-inv btn-action btn-delete">Delete</button></div>` : "-"}</td>`;
         tb.appendChild(tr);
       });
+      tb.querySelectorAll(".edit-inv").forEach(b => b.addEventListener("click", async () => {
+        try {
+          const r = await api("/api/inventory/" + b.dataset.id);
+          editingInventoryId = r.id;
+          document.getElementById("invName").value = r.name || "";
+          document.getElementById("invSku").value = r.sku || "";
+          document.getElementById("invQty").value = r.quantity ?? "";
+          document.getElementById("invPrice").value = r.unitPrice ?? "";
+          document.getElementById("invDesc").value = r.description || "";
+          document.getElementById("btnAddInventory").textContent = "Update Inventory";
+          applyRoleUI();
+        } catch (e) { setStatus(e.message); }
+      }));
       tb.querySelectorAll(".del-inv").forEach(b => b.addEventListener("click", async () => { await api("/api/inventory/" + b.dataset.id, "DELETE"); await loadInventory(); }));
     }
 
@@ -133,36 +174,74 @@
 
     async function addEmployee() {
       try {
-        await api("/api/employees", "POST", {
+        const payload = {
           fullName: document.getElementById("empName").value,
           email: document.getElementById("empEmail").value,
           position: document.getElementById("empPosition").value,
           salary: Number(document.getElementById("empSalary").value),
           hireDate: document.getElementById("empHireDate").value
-        });
-        setStatus("Employee added.");
+        };
+        if (editingEmployeeId) {
+          await api("/api/employees/" + editingEmployeeId, "PUT", payload);
+          setStatus("Employee updated.");
+          clearEmployeeEdit();
+        } else {
+          await api("/api/employees", "POST", payload);
+          setStatus("Employee added.");
+        }
         await loadEmployees();
       } catch (e) { setStatus(e.message); }
     }
 
     async function addInventory() {
       try {
-        await api("/api/inventory", "POST", {
+        const payload = {
           name: document.getElementById("invName").value,
           sku: document.getElementById("invSku").value,
           quantity: Number(document.getElementById("invQty").value),
           unitPrice: Number(document.getElementById("invPrice").value),
           description: document.getElementById("invDesc").value
-        });
-        setStatus("Inventory added.");
+        };
+        if (editingInventoryId) {
+          await api("/api/inventory/" + editingInventoryId, "PUT", payload);
+          setStatus("Inventory updated.");
+          clearInventoryEdit();
+        } else {
+          await api("/api/inventory", "POST", payload);
+          setStatus("Inventory added.");
+        }
         await loadInventory();
       } catch (e) { setStatus(e.message); }
+    }
+
+    function clearEmployeeEdit() {
+      editingEmployeeId = null;
+      document.getElementById("btnAddEmployee").textContent = "Add Employee (Admin)";
+      document.getElementById("empName").value = "";
+      document.getElementById("empEmail").value = "";
+      document.getElementById("empPosition").value = "";
+      document.getElementById("empSalary").value = "";
+      document.getElementById("empHireDate").value = "";
+      applyRoleUI();
+    }
+
+    function clearInventoryEdit() {
+      editingInventoryId = null;
+      document.getElementById("btnAddInventory").textContent = "Add Inventory (Admin)";
+      document.getElementById("invName").value = "";
+      document.getElementById("invSku").value = "";
+      document.getElementById("invQty").value = "";
+      document.getElementById("invPrice").value = "";
+      document.getElementById("invDesc").value = "";
+      applyRoleUI();
     }
 
     document.getElementById("btnLogout").addEventListener("click", logout);
     document.getElementById("btnRefreshAll").addEventListener("click", refreshAll);
     document.getElementById("btnAddEmployee").addEventListener("click", addEmployee);
     document.getElementById("btnAddInventory").addEventListener("click", addInventory);
+    document.getElementById("btnCancelEditEmployee").addEventListener("click", clearEmployeeEdit);
+    document.getElementById("btnCancelEditInventory").addEventListener("click", clearInventoryEdit);
 
     applyRoleUI();
     refreshAll();
