@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login - Mini ERP</title>
+  <style>
+    :root { --bg:#eef5f9; --card:#fff; --line:#c9d7e3; --ink:#152238; --primary:#005f73; --muted:#5d6b82; --danger:#b42318; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Tahoma,sans-serif; background:radial-gradient(circle at top right,#dff4ff,var(--bg) 52%); display:grid; place-items:center; min-height:100vh; color:var(--ink); }
+    .card { width:min(460px,92vw); background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px; box-shadow:0 10px 24px rgba(21,34,56,.08); }
+    h1 { margin:0; color:var(--primary); font-size:2rem; }
+    .subtitle { margin:6px 0 18px; color:var(--muted); font-size:.95rem; }
+    .field { margin-bottom:12px; }
+    label { display:block; margin-bottom:6px; font-size:.92rem; font-weight:600; }
+    input,button { width:100%; padding:11px 12px; border-radius:9px; border:1px solid var(--line); font:inherit; }
+    input:focus { outline:2px solid #9ad5e0; border-color:#75c4d3; }
+    button { margin-top:4px; background:var(--primary); color:#fff; border:none; cursor:pointer; font-weight:600; }
+    button:hover { filter:brightness(.97); }
+    .link { margin-top:10px; font-size:.95rem; color:var(--muted); }
+    .link a { color:var(--primary); font-weight:600; text-decoration:none; }
+    .link a:hover { text-decoration:underline; }
+    .err { color:var(--danger); min-height:20px; margin-top:10px; font-size:.92rem; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Login</h1>
+    <p class="subtitle">Masuk untuk mengakses dashboard.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" placeholder="Masukkan username" />
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="Masukkan password" />
+      </div>
+      <button id="btnLogin" type="submit">Masuk</button>
+    </form>
+    <div id="err" class="err"></div>
+    <div class="link">Belum punya akun? <a href="/register.html">Register</a></div>
+  </div>
+
+  <script>
+    const tokenKey = "mini_erp_token";
+    const userKey = "mini_erp_user";
+    const roleKey = "mini_erp_role";
+    if (localStorage.getItem(tokenKey)) window.location.href = "/";
+
+    document.getElementById("loginForm").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const err = document.getElementById("err");
+      err.textContent = "";
+      try {
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value
+          })
+        });
+        const text = await res.text();
+        const data = text ? JSON.parse(text) : null;
+        if (!res.ok) throw new Error((typeof data === "string" && data) ? data : "Login gagal.");
+        localStorage.setItem(tokenKey, data.token);
+        localStorage.setItem(userKey, data.username);
+        localStorage.setItem(roleKey, data.role);
+        window.location.href = "/";
+      } catch (e) {
+        err.textContent = e.message;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -13,3 +13,4 @@ D:\Danish\Belajar\ERP-Csharp\MiniErp.Application\obj\Debug\net10.0\MiniErp.Appli
 D:\Danish\Belajar\ERP-Csharp\MiniErp.Application\obj\Debug\net10.0\refint\MiniErp.Application.dll
 D:\Danish\Belajar\ERP-Csharp\MiniErp.Application\obj\Debug\net10.0\MiniErp.Application.pdb
 D:\Danish\Belajar\ERP-Csharp\MiniErp.Application\obj\Debug\net10.0\ref\MiniErp.Application.dll
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Application\obj\Debug\net10.0\MiniErp.Application.sourcelink.json

@@ -78,4 +78,7 @@ D:\Danish\Belajar\ERP-Csharp\MiniErp.API\obj\Debug\net10.0\MiniErp.API.pdb
 D:\Danish\Belajar\ERP-Csharp\MiniErp.API\obj\Debug\net10.0\MiniErp.API.genruntimeconfig.cache
 D:\Danish\Belajar\ERP-Csharp\MiniErp.API\obj\Debug\net10.0\ref\MiniErp.API.dll
 D:\Danish\Belajar\ERP-Csharp\MiniErp.API\bin\Debug\net10.0\MiniErp.API.staticwebassets.runtime.json
-D:\Danish\Belajar\ERP-Csharp\MiniErp.API\obj\Debug\net10.0\compressed\9rh44epr31-{0}-v3uj88qucg-v3uj88qucg.gz
+D:\Danish\Belajar\ERP-Csharp\MiniErp.API\obj\Debug\net10.0\MiniErp.API.sourcelink.json
+D:\Danish\Belajar\ERP-Csharp\MiniErp.API\obj\Debug\net10.0\compressed\9rh44epr31-{0}-e228k3zq0m-e228k3zq0m.gz
+D:\Danish\Belajar\ERP-Csharp\MiniErp.API\obj\Debug\net10.0\compressed\brkp2afs02-{0}-rizdwfncuo-rizdwfncuo.gz
+D:\Danish\Belajar\ERP-Csharp\MiniErp.API\obj\Debug\net10.0\compressed\ga0k2sw63w-{0}-asnkn3bsgn-asnkn3bsgn.gz
