@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mini ERP Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --line: #d8dee8;
+      --ink: #152238;
+      --muted: #5d6b82;
+      --primary: #005f73;
+      --accent: #ee9b00;
+      --danger: #b42318;
+      --ok: #157347;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top right, #dff4ff, var(--bg) 50%);
+      color: var(--ink);
+    }
+    .wrap { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+    .topbar {
+      background: linear-gradient(120deg, var(--primary), #0a9396);
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+    h1 { margin: 0; font-size: 1.4rem; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+    @media (min-width: 980px) { .grid { grid-template-columns: 340px 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 5px 16px rgba(21, 34, 56, 0.08);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1rem; }
+    .row { display: grid; gap: 8px; margin-bottom: 8px; }
+    .row.two { grid-template-columns: 1fr 1fr; }
+    input, select, button, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font: inherit;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    button.alt { background: var(--accent); color: #111; }
+    button.ghost { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .status { margin-top: 8px; min-height: 22px; font-size: 0.9rem; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--danger); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-top: 8px;
+    }
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .hidden { display: none; }
+    .tokenbox {
+      font-family: Consolas, monospace;
+      font-size: 0.78rem;
+      background: #f7fafc;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      max-height: 92px;
+      overflow: auto;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <h1>Mini ERP Dashboard</h1>
+      <div id="authInfo">Not logged in</div>
+    </div>
+
+    <div class="grid">
+      <aside class="card">
+        <h2>Authentication</h2>
+        <div class="tabs">
+          <button id="tabLogin" class="ghost">Login</button>
+          <button id="tabRegister" class="ghost">Register</button>
+        </div>
+
+        <div id="loginPanel">
+          <div class="row"><input id="loginUser" placeholder="Username" /></div>
+          <div class="row"><input id="loginPass" type="password" placeholder="Password" /></div>
+          <button id="btnLogin">Login</button>
+        </div>
+
+        <div id="registerPanel" class="hidden">
+          <div class="row"><input id="regUser" placeholder="Username" /></div>
+          <div class="row"><input id="regPass" type="password" placeholder="Password" /></div>
+          <div class="row">
+            <select id="regRole">
+              <option value="User">User</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <button id="btnRegister">Register</button>
+        </div>
+
+        <button id="btnLogout" class="alt" style="margin-top:10px;">Logout</button>
+        <div id="authStatus" class="status"></div>
+      </aside>
+
+      <main class="card">
+        <div class="panel-title">
+          <h2 style="margin:0;">Data Management</h2>
+          <button id="btnRefreshAll" class="ghost">Refresh All</button>
+        </div>
+
+        <h3>Employees</h3>
+        <div class="row two">
+          <input id="empName" placeholder="Full Name" />
+          <input id="empEmail" placeholder="Email" />
+        </div>
+        <div class="row two">
+          <input id="empPosition" placeholder="Position" />
+          <input id="empSalary" type="number" placeholder="Salary" />
+        </div>
+        <div class="row">
+          <input id="empHireDate" type="date" />
+        </div>
+        <button id="btnAddEmployee">Add Employee (Admin)</button>
+        <table id="empTable">
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Position</th><th>Salary</th><th>Hire Date</th><th>Action</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <h3 style="margin-top:20px;">Inventory</h3>
+        <div class="row two">
+          <input id="invName" placeholder="Item Name" />
+          <input id="invSku" placeholder="SKU" />
+        </div>
+        <div class="row two">
+          <input id="invQty" type="number" placeholder="Quantity" />
+          <input id="invPrice" type="number" placeholder="Unit Price" />
+        </div>
+        <div class="row">
+          <textarea id="invDesc" placeholder="Description"></textarea>
+        </div>
+        <button id="btnAddInventory">Add Inventory (Admin)</button>
+        <table id="invTable">
+          <thead>
+            <tr><th>Name</th><th>SKU</th><th>Qty</th><th>Price</th><th>Description</th><th>Action</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const authStatus = document.getElementById("authStatus");
+    const authInfo = document.getElementById("authInfo");
+    const tokenKey = "mini_erp_token";
+    const userKey = "mini_erp_user";
+    const roleKey = "mini_erp_role";
+
+    const api = {
+      async call(url, method = "GET", body = null) {
+        const token = localStorage.getItem(tokenKey);
+        const headers = { "Content-Type": "application/json" };
+        if (token) headers.Authorization = "Bearer " + token;
+        const res = await fetch(url, {
+          method,
+          headers,
+          body: body ? JSON.stringify(body) : null
+        });
+        if (res.status === 204) return null;
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+        if (!res.ok) {
+          if (res.status === 401) throw new Error("Unauthorized. Silakan login lagi.");
+          if (res.status === 403) throw new Error("Akses ditolak. Endpoint ini butuh role Admin.");
+          if (typeof data === "string" && data.trim()) throw new Error(data);
+          if (data && typeof data === "object") {
+            const detail = data.detail || data.title || JSON.stringify(data);
+            throw new Error(detail);
+          }
+          throw new Error(`Request gagal (${res.status}).`);
+        }
+        return data;
+      }
+    };
+
+    function setStatus(msg, ok = true) {
+      authStatus.className = "status " + (ok ? "ok" : "err");
+      authStatus.textContent = msg;
+    }
+
+    function refreshAuthBox() {
+      const token = localStorage.getItem(tokenKey);
+      const user = localStorage.getItem(userKey);
+      const role = localStorage.getItem(roleKey);
+      authInfo.textContent = token ? `${user} (${role})` : "Not logged in";
+      const isAdmin = role === "Admin";
+      document.getElementById("btnAddEmployee").style.display = isAdmin ? "block" : "none";
+      document.getElementById("btnAddInventory").style.display = isAdmin ? "block" : "none";
+    }
+
+    function logout() {
+      localStorage.removeItem(tokenKey);
+      localStorage.removeItem(userKey);
+      localStorage.removeItem(roleKey);
+      refreshAuthBox();
+      setStatus("Logged out");
+    }
+
+    async function login() {
+      try {
+        const payload = {
+          username: document.getElementById("loginUser").value,
+          password: document.getElementById("loginPass").value
+        };
+        const res = await api.call("/api/auth/login", "POST", payload);
+        localStorage.setItem(tokenKey, res.token);
+        localStorage.setItem(userKey, res.username);
+        localStorage.setItem(roleKey, res.role);
+        refreshAuthBox();
+        setStatus("Login success");
+        await refreshAll();
+      } catch (e) {
+        setStatus("Login gagal: " + e.message, false);
+      }
+    }
+
+    async function register() {
+      try {
+        const payload = {
+          username: document.getElementById("regUser").value,
+          password: document.getElementById("regPass").value,
+          role: document.getElementById("regRole").value
+        };
+        const res = await api.call("/api/auth/register", "POST", payload);
+        localStorage.setItem(tokenKey, res.token);
+        localStorage.setItem(userKey, res.username);
+        localStorage.setItem(roleKey, res.role);
+        refreshAuthBox();
+        setStatus("Register success");
+        await refreshAll();
+      } catch (e) {
+        setStatus("Register gagal: " + e.message, false);
+      }
+    }
+
+    function renderEmployees(rows) {
+      const tb = document.querySelector("#empTable tbody");
+      const isAdmin = localStorage.getItem(roleKey) === "Admin";
+      tb.innerHTML = "";
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.fullName}</td>
+          <td>${r.email}</td>
+          <td>${r.position}</td>
+          <td>${r.salary}</td>
+          <td>${(r.hireDate || "").slice(0,10)}</td>
+          <td class="actions">${isAdmin ? `<button data-id="${r.id}" class="del-emp">Delete</button>` : "-"}</td>`;
+        tb.appendChild(tr);
+      });
+      tb.querySelectorAll(".del-emp").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          try {
+            await api.call("/api/employees/" + btn.dataset.id, "DELETE");
+            await loadEmployees();
+          } catch (e) { setStatus("Delete employee gagal: " + e.message, false); }
+        });
+      });
+    }
+
+    function renderInventory(rows) {
+      const tb = document.querySelector("#invTable tbody");
+      const isAdmin = localStorage.getItem(roleKey) === "Admin";
+      tb.innerHTML = "";
+      rows.forEach(r => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${r.name}</td>
+          <td>${r.sku}</td>
+          <td>${r.quantity}</td>
+          <td>${r.unitPrice}</td>
+          <td>${r.description || ""}</td>
+          <td class="actions">${isAdmin ? `<button data-id="${r.id}" class="del-inv">Delete</button>` : "-"}</td>`;
+        tb.appendChild(tr);
+      });
+      tb.querySelectorAll(".del-inv").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          try {
+            await api.call("/api/inventory/" + btn.dataset.id, "DELETE");
+            await loadInventory();
+          } catch (e) { setStatus("Delete inventory gagal: " + e.message, false); }
+        });
+      });
+    }
+
+    async function loadEmployees() {
+      try { renderEmployees(await api.call("/api/employees")); } catch {}
+    }
+    async function loadInventory() {
+      try { renderInventory(await api.call("/api/inventory")); } catch {}
+    }
+    async function refreshAll() {
+      await Promise.all([loadEmployees(), loadInventory()]);
+    }
+
+    async function addEmployee() {
+      try {
+        await api.call("/api/employees", "POST", {
+          fullName: document.getElementById("empName").value,
+          email: document.getElementById("empEmail").value,
+          position: document.getElementById("empPosition").value,
+          salary: Number(document.getElementById("empSalary").value),
+          hireDate: document.getElementById("empHireDate").value
+        });
+        await loadEmployees();
+        setStatus("Employee added");
+      } catch (e) {
+        setStatus("Add employee gagal: " + e.message, false);
+      }
+    }
+
+    async function addInventory() {
+      try {
+        await api.call("/api/inventory", "POST", {
+          name: document.getElementById("invName").value,
+          sku: document.getElementById("invSku").value,
+          quantity: Number(document.getElementById("invQty").value),
+          unitPrice: Number(document.getElementById("invPrice").value),
+          description: document.getElementById("invDesc").value
+        });
+        await loadInventory();
+        setStatus("Inventory added");
+      } catch (e) {
+        setStatus("Add inventory gagal: " + e.message, false);
+      }
+    }
+
+    document.getElementById("btnLogin").addEventListener("click", login);
+    document.getElementById("btnRegister").addEventListener("click", register);
+    document.getElementById("btnLogout").addEventListener("click", logout);
+    document.getElementById("btnRefreshAll").addEventListener("click", refreshAll);
+    document.getElementById("btnAddEmployee").addEventListener("click", addEmployee);
+    document.getElementById("btnAddInventory").addEventListener("click", addInventory);
+
+    document.getElementById("tabLogin").addEventListener("click", () => {
+      document.getElementById("loginPanel").classList.remove("hidden");
+      document.getElementById("registerPanel").classList.add("hidden");
+    });
+    document.getElementById("tabRegister").addEventListener("click", () => {
+      document.getElementById("registerPanel").classList.remove("hidden");
+      document.getElementById("loginPanel").classList.add("hidden");
+    });
+
+    refreshAuthBox();
+    refreshAll();
+  </script>
+</body>
+</html>

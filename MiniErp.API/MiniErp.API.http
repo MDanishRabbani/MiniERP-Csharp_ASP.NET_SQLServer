@@ -1,0 +1,6 @@
+@MiniErp.API_HostAddress = http://localhost:5275
+
+GET {{MiniErp.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

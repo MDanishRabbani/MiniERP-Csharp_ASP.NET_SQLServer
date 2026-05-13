@@ -1,0 +1,11 @@
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Domain\bin\Debug\net10.0\MiniErp.Domain.deps.json
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Domain\bin\Debug\net10.0\MiniErp.Domain.dll
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Domain\bin\Debug\net10.0\MiniErp.Domain.pdb
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Domain\obj\Debug\net10.0\MiniErp.Domain.GeneratedMSBuildEditorConfig.editorconfig
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Domain\obj\Debug\net10.0\MiniErp.Domain.AssemblyInfoInputs.cache
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Domain\obj\Debug\net10.0\MiniErp.Domain.AssemblyInfo.cs
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Domain\obj\Debug\net10.0\MiniErp.Domain.csproj.CoreCompileInputs.cache
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Domain\obj\Debug\net10.0\MiniErp.Domain.dll
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Domain\obj\Debug\net10.0\refint\MiniErp.Domain.dll
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Domain\obj\Debug\net10.0\MiniErp.Domain.pdb
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Domain\obj\Debug\net10.0\ref\MiniErp.Domain.dll

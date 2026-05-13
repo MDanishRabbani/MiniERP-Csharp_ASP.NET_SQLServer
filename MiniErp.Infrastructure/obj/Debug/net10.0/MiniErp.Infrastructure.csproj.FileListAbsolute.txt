@@ -1,0 +1,17 @@
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\bin\Debug\net10.0\MiniErp.Infrastructure.deps.json
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\bin\Debug\net10.0\MiniErp.Infrastructure.dll
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\bin\Debug\net10.0\MiniErp.Infrastructure.pdb
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\bin\Debug\net10.0\MiniErp.Application.dll
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\bin\Debug\net10.0\MiniErp.Domain.dll
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\bin\Debug\net10.0\MiniErp.Application.pdb
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\bin\Debug\net10.0\MiniErp.Domain.pdb
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\obj\Debug\net10.0\MiniErp.Infrastructure.csproj.AssemblyReference.cache
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\obj\Debug\net10.0\MiniErp.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\obj\Debug\net10.0\MiniErp.Infrastructure.AssemblyInfoInputs.cache
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\obj\Debug\net10.0\MiniErp.Infrastructure.AssemblyInfo.cs
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\obj\Debug\net10.0\MiniErp.Infrastructure.csproj.CoreCompileInputs.cache
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\obj\Debug\net10.0\MiniErp..BDD6E18C.Up2Date
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\obj\Debug\net10.0\MiniErp.Infrastructure.dll
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\obj\Debug\net10.0\refint\MiniErp.Infrastructure.dll
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\obj\Debug\net10.0\MiniErp.Infrastructure.pdb
+D:\Danish\Belajar\ERP-Csharp\MiniErp.Infrastructure\obj\Debug\net10.0\ref\MiniErp.Infrastructure.dll
